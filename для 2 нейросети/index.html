@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейросеть Pose</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            text-align: center;
+            background: #ececec;
+        }
+
+        h1{
+            margin-top: 40px;
+        }
+
+        button{
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        img{
+            margin-top: 20px;
+            width: 300px;
+            border-radius: 15px;
+            border: 3px solid #333;
+            display: none;
+        }
+
+        canvas{
+            margin-top: 20px;
+            border: 3px solid #333;
+            border-radius: 15px;
+        }
+
+        #result{
+            margin-top: 25px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+<body>
+
+    <h1>Нейросеть: Распознавание позы</h1>
+
+    <!-- выбор файла -->
+    <input type="file" id="fileInput" accept="image/*">
+
+    <br><br>
+
+    <!-- кнопка -->
+    <button onclick="detectPose()">
+        Определить позу
+    </button>
+
+    <br>
+
+    <!-- скрытое изображение -->
+    <img id="preview">
+
+    <!-- canvas для скелета -->
+    <canvas id="canvas"></canvas>
+
+    <!-- результат -->
+    <div id="result"></div>
+
+<script>
+
+const MODEL_URL = "https://teachablemachine.withgoogle.com/models/iCwuqaN8oK/";
+
+let model, ctx, loadedImage = null;
+
+// =========================
+// загрузка модели
+// =========================
+async function loadModel() {
+    const modelURL = MODEL_URL + "model.json";
+    const metadataURL = MODEL_URL + "metadata.json";
+
+    model = await tmPose.load(modelURL, metadataURL);
+
+    const canvas = document.getElementById("canvas");
+    canvas.width = 300;
+    canvas.height = 300;
+
+    ctx = canvas.getContext("2d");
+
+    console.log("Модель загружена");
+}
+
+loadModel();
+
+// =========================
+// выбор картинки
+// =========================
+document.getElementById("fileInput").addEventListener("change", function(event){
+
+    const file = event.target.files[0];
+
+    if(!file) return;
+
+    const img = document.getElementById("preview");
+
+    img.onload = function(){
+        loadedImage = img; // сохраняем картинку
+        console.log("Картинка загружена");
+    };
+
+    img.src = URL.createObjectURL(file);
+    img.style.display = "block";
+});
+
+// =========================
+// кнопка
+// =========================
+async function detectPose(){
+
+    if(!model){
+        alert("Модель ещё загружается, подождите");
+        return;
+    }
+
+    if(!loadedImage){
+        alert("Сначала выберите картинку");
+        return;
+    }
+
+    const { pose, posenetOutput } = await model.estimatePose(loadedImage);
+
+    const predictions = await model.predict(posenetOutput);
+
+    predictions.sort((a, b) => b.probability - a.probability);
+
+    const best = predictions[0];
+
+    document.getElementById("result").innerHTML =
+        `Это: ${best.className}<br>
+         Вероятность: ${(best.probability * 100).toFixed(2)}%`;
+
+    drawPose(loadedImage, pose);
+}
+
+// =========================
+// рисование скелета
+// =========================
+function drawPose(image, pose){
+
+    const canvas = document.getElementById("canvas");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    if(pose){
+        const minPartConfidence = 0.5;
+
+        tmPose.drawKeypoints(pose.keypoints, minPartConfidence, ctx);
+        tmPose.drawSkeleton(pose.keypoints, minPartConfidence, ctx);
+    }
+}
+
+</script>
+</body>
+</html>

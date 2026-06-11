@@ -1,0 +1,393 @@
+/* static/style.css — МотоАстана: тёмная индустриальная тема */
+
+/* ── CSS Custom Properties (цветовая схема) ──────────────── */
+:root {
+  --color-primary:    #1a1a2e;   /* тёмно-синий фон навбара */
+  --color-accent:     #e63946;   /* красный акцент (мото-агрессия) */
+  --color-accent2:    #f4a261;   /* оранжевый второстепенный */
+  --color-bg:         #0f0f1a;   /* очень тёмный фон страницы */
+  --color-surface:    #1e1e30;   /* поверхность карточек */
+  --color-surface2:   #262640;   /* чуть светлее для наведения */
+  --color-text:       #e8e8f0;   /* светлый текст */
+  --color-muted:      #8888aa;   /* приглушённый текст */
+  --color-danger:     #e63946;
+  --color-green:      #2dc653;
+  --color-blue:       #4895ef;
+  --color-orange:     #f4a261;
+  --radius:           10px;
+  --shadow:           0 4px 20px rgba(0,0,0,.5);
+  --border:           1px solid #333355;
+}
+
+/* ── Сброс и базовые стили ───────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 1.5rem; }
+h2 { font-size: 1.25rem; font-weight: 700; margin: 1.5rem 0 .75rem; color: var(--color-accent2); }
+
+code {
+  background: #2a2a44;
+  padding: .1rem .4rem;
+  border-radius: 4px;
+  font-size: .9em;
+  color: var(--color-accent2);
+}
+
+/* ── Навигация ───────────────────────────────────────────── */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: var(--color-primary);
+  border-bottom: 2px solid var(--color-accent);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar .brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: .02em;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-links a {
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: color .2s;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.nav-links a:hover { color: var(--color-accent); }
+
+/* ── Контейнер ───────────────────────────────────────────── */
+.container {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+/* ── Flash-сообщения ─────────────────────────────────────── */
+.flash {
+  padding: .75rem 1.5rem;
+  margin: .5rem 0;
+  border-radius: var(--radius);
+  font-weight: 600;
+  border-left: 4px solid transparent;
+}
+
+.flash-success {
+  background: rgba(45, 198, 83, .12);
+  color: var(--color-green);
+  border-left-color: var(--color-green);
+}
+
+.flash-error {
+  background: rgba(230, 57, 70, .12);
+  color: var(--color-accent);
+  border-left-color: var(--color-accent);
+}
+
+.flash-info {
+  background: rgba(72, 149, 239, .12);
+  color: var(--color-blue);
+  border-left-color: var(--color-blue);
+}
+
+/* ── Карточки мотоциклов ─────────────────────────────────── */
+.item-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: var(--border);
+  padding: 1rem 1.25rem;
+  margin-bottom: .75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: border-color .2s, background .2s;
+}
+
+.item-card:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface2);
+}
+
+.item-card.inactive {
+  opacity: .6;
+  border-left: 3px solid var(--color-accent);
+}
+
+.moto-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+  padding-top: .1rem;
+}
+
+.item-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.item-meta {
+  font-size: .85rem;
+  color: var(--color-muted);
+  margin-top: .3rem;
+}
+
+.empty {
+  text-align: center;
+  margin: 3rem 0;
+  color: var(--color-muted);
+  font-size: 1.1rem;
+}
+
+/* ── Badges ──────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.badge-active   { background: rgba(45,198,83,.15);  color: var(--color-green); }
+.badge-inactive { background: rgba(230,57,70,.15);  color: var(--color-accent); }
+
+/* ── Форма добавления ────────────────────────────────────── */
+.form-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: var(--border);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.form-card h2 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  color: var(--color-text);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
+.form-group { display: flex; flex-direction: column; }
+
+.form-group label {
+  font-size: .85rem;
+  font-weight: 600;
+  margin-bottom: .35rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: .55rem .85rem;
+  border: 1.5px solid #333355;
+  border-radius: var(--radius);
+  font-size: .95rem;
+  font-family: inherit;
+  background: #12121f;
+  color: var(--color-text);
+  transition: border-color .2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.form-group select option { background: #1e1e30; }
+
+/* ── Кнопки ──────────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  padding: .5rem 1.1rem;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity .2s, transform .1s;
+  letter-spacing: .02em;
+}
+
+.btn:hover   { opacity: .85; transform: translateY(-1px); }
+.btn:active  { transform: translateY(0); }
+
+.btn-primary   { background: var(--color-accent); color: #fff; }
+.btn-danger    { background: #7f1d1d; color: #fca5a5; border: 1px solid var(--color-accent); }
+.btn-secondary { background: #2a2a44; color: var(--color-text); }
+.btn-sm        { padding: .3rem .7rem; font-size: .78rem; }
+
+/* ── Статистика — карточки ───────────────────────────────── */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.stat-card-green  { border-top: 3px solid var(--color-green); }
+.stat-card-red    { border-top: 3px solid var(--color-accent); }
+.stat-card-blue   { border-top: 3px solid var(--color-blue); }
+.stat-card-orange { border-top: 3px solid var(--color-orange); }
+
+.stat-number {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--color-accent2);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: .78rem;
+  color: var(--color-muted);
+  margin-top: .4rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* ── ASCII прогресс-бар ──────────────────────────────────── */
+.ascii-bar {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  color: var(--color-green);
+  background: #0a0a14;
+  padding: .6rem 1.2rem;
+  border-radius: var(--radius);
+  display: inline-block;
+  border: 1px solid #333355;
+  margin-bottom: 1.5rem;
+}
+
+.progress-label {
+  font-weight: 700;
+  margin-bottom: .4rem;
+  color: var(--color-muted);
+}
+
+.mini-bar {
+  font-family: 'Courier New', monospace;
+  color: var(--color-accent);
+  font-size: .9rem;
+}
+
+/* ── Таблицы статистики ──────────────────────────────────── */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .75rem 0 1.5rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.stats-table th {
+  background: var(--color-primary);
+  color: var(--color-muted);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: .7rem 1rem;
+  text-align: left;
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.stats-table td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid #2a2a44;
+}
+
+.stats-table tr:last-child td { border-bottom: none; }
+.stats-table tr:hover td { background: var(--color-surface2); }
+
+/* ── XSS-демо ────────────────────────────────────────────── */
+.demo-box {
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  margin: .5rem 0;
+  font-family: 'Courier New', monospace;
+  font-size: .95rem;
+}
+
+.danger-box { background: rgba(230,57,70,.1); border: 1px dashed var(--color-danger); }
+.safe-box   { background: rgba(45,198,83,.1); border: 1px dashed var(--color-green); }
+
+/* ── Подтверждение удаления ──────────────────────────────── */
+.confirm-box {
+  max-width: 480px;
+  margin: 3rem auto;
+  text-align: center;
+  background: var(--color-surface);
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--color-accent);
+}
+
+.confirm-box h2 { color: var(--color-text); margin-top: 0; }
+.confirm-box p  { color: var(--color-muted); margin: .75rem 0; }
+.confirm-box .warn { color: var(--color-accent); font-weight: 700; }
+.confirm-box form { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+
+/* ── Футер ───────────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 1.5rem;
+  margin-top: 3rem;
+  color: var(--color-muted);
+  font-size: .82rem;
+  border-top: 1px solid #1e1e30;
+}

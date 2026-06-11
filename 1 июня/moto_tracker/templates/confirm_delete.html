@@ -1,0 +1,16 @@
+<!-- templates/confirm_delete.html -->
+{% extends 'base.html' %}
+{% block title %}Удалить запись?{% endblock %}
+
+{% block content %}
+<div class="confirm-box">
+  <div style="font-size:3rem; margin-bottom:1rem">⚠️</div>
+  <h2>Подтвердите удаление</h2>
+  <p>Вы уверены, что хотите удалить мотоцикл <strong>#{{ moto_id }}</strong> из реестра?</p>
+  <p class="warn">Это действие необратимо.</p>
+  <form method="POST">
+    <button type="submit" class="btn btn-danger">🗑️ Да, удалить</button>
+    <a href="/" class="btn btn-secondary">↩ Отмена</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейросеть</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            text-align: center;
+            background: #ececec;
+        }
+
+        h1{
+            margin-top: 40px;
+        }
+
+        button{
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        img{
+            margin-top: 20px;
+            width: 300px;
+            border-radius: 15px;
+            border: 3px solid #333;
+        }
+
+        #result{
+            margin-top: 25px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+<body>
+
+    <h1>Нейросеть: Распознавание объектов</h1>
+
+    <!-- Выбор файла -->
+    <input type="file" id="fileInput" accept="image/*">
+
+    <br><br>
+
+    <!-- Кнопка -->
+    <button onclick="detectImage()">
+        Определить объект
+    </button>
+
+    <br>
+
+    <!-- Фото -->
+    <img id="preview" style="display:none;">
+
+    <!-- Результат -->
+    <div id="result"></div>
+
+<script>
+
+    // =========================
+    // ПУТЬ К МОДЕЛИ
+    // =========================
+
+    const MODEL_URL = "https://teachablemachine.withgoogle.com/models/xxW0dOKeo/";
+
+    let model;
+
+    // =========================
+    // ЗАГРУЗКА МОДЕЛИ
+    // =========================
+
+    async function loadModel() {
+
+        const modelURL = MODEL_URL + "model.json";
+        const metadataURL = MODEL_URL + "metadata.json";
+
+        model = await tmImage.load(modelURL, metadataURL);
+
+        console.log("Модель загружена");
+    }
+
+    // Загружаем модель сразу
+    loadModel();
+
+    // =========================
+    // РАСПОЗНАВАНИЕ
+    // =========================
+
+    async function detectImage() {
+
+        const fileInput = document.getElementById("fileInput");
+
+        // Проверка файла
+        if(fileInput.files.length === 0){
+
+            alert("Выберите изображение");
+
+            return;
+        }
+
+        const file = fileInput.files[0];
+
+        const image = document.getElementById("preview");
+
+        image.src = URL.createObjectURL(file);
+
+        image.style.display = "block";
+
+        image.onload = async function(){
+
+            // Предсказание
+            const predictions = await model.predict(image);
+
+            // Сортировка по вероятности
+            predictions.sort((a, b) => b.probability - a.probability);
+
+            // Лучший результат
+            const best = predictions[0];
+
+            document.getElementById("result").innerHTML =
+                `
+                Это: ${best.className}
+                <br>
+                Вероятность: ${(best.probability * 100).toFixed(2)}%
+                `;
+        };
+    }
+
+</script>
+
+</body>
+</html>

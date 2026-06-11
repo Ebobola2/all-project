@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <link rel="stylesheet" href="static/style.css">
+  <title>Document</title>
+</head>
+<body>
+  <!-- templates/index.html -->
+{% extends 'base.html' %}
+{% block title %}{{ app_name }}{% endblock %}
+
+{% block content %}
+<h1>🏍️ Реестр мотоциклов Астаны</h1>
+
+<!-- Форма добавления нового мотоцикла -->
+<div class="form-card">
+  <h2>Добавить мотоцикл</h2>
+  <form method="POST">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="brand">Марка *</label>
+        <input type="text" id="brand" name="brand"
+               placeholder="Honda, Yamaha, Kawasaki..." required maxlength="100">
+      </div>
+      <div class="form-group">
+        <label for="model">Модель *</label>
+        <input type="text" id="model" name="model"
+               placeholder="CBR600, MT-07..." required maxlength="100">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="year">Год выпуска *</label>
+        <input type="number" id="year" name="year"
+               min="1900" max="2025" placeholder="2020" required>
+      </div>
+      <div class="form-group">
+        <label for="engine_cc">Объём двигателя (cc) *</label>
+        <input type="number" id="engine_cc" name="engine_cc"
+               min="50" max="9999" placeholder="600" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="owner_name">Владелец *</label>
+        <input type="text" id="owner_name" name="owner_name"
+               placeholder="ФИО или никнейм" required maxlength="150">
+      </div>
+      <div class="form-group">
+        <label for="district">Район Астаны</label>
+        <select id="district" name="district">
+          {% for d in districts %}
+            <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+          <option value="active">🟢 Активный</option>
+          <option value="inactive">🔴 Неактивный</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="note">Заметка</label>
+        <input type="text" id="note" name="note"
+               placeholder="Особенности, цвет, доп. инфо..." maxlength="300">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">➕ Добавить в реестр</button>
+  </form>
+</div>
+
+<!-- Список мотоциклов -->
+{% if motos %}
+  <p class="item-meta" style="margin-bottom:1rem">
+    Всего в реестре: <strong>{{ motos | length }}</strong> мотоциклов
+  </p>
+
+  {% for moto in motos %}
+    <div class="item-card {% if moto.status == 'inactive' %}inactive{% endif %}">
+      <div class="moto-icon">🏍️</div>
+      <div style="flex:1">
+        <div class="item-title">
+          {{ moto.brand }} {{ moto.model }}
+          <span class="badge {% if moto.status == 'active' %}badge-active{% else %}badge-inactive{% endif %}">
+            {% if moto.status == 'active' %}🟢 Активный{% else %}🔴 Неактивный{% endif %}
+          </span>
+        </div>
+        <div class="item-meta">
+          📅 {{ moto.year }} г. &nbsp;·&nbsp;
+          ⚙️ {{ moto.engine_cc }} cc &nbsp;·&nbsp;
+          👤 {{ moto.owner_name }} &nbsp;·&nbsp;
+          📍 {{ moto.district }}
+        </div>
+        {% if moto.note %}
+          <div class="item-meta" style="margin-top:.3rem">💬 {{ moto.note }}</div>
+        {% endif %}
+        <div class="item-meta" style="margin-top:.25rem; font-size:.78rem">
+          Добавлен: {{ moto.created_at }}
+        </div>
+      </div>
+      <div style="display:flex; gap:.5rem; align-items:center; flex-shrink:0">
+        <a href="/toggle/{{ moto.id }}" class="btn btn-secondary btn-sm">
+          {% if moto.status == 'active' %}⏸ Деактив.{% else %}▶ Активир.{% endif %}
+        </a>
+        <a href="/delete/{{ moto.id }}" class="btn btn-danger btn-sm">✕ Удалить</a>
+      </div>
+    </div>
+  {% endfor %}
+
+{% else %}
+  <p class="empty">
+    Реестр пуст. Добавьте первый мотоцикл! ☝️
+  </p>
+{% endif %}
+
+{% endblock %}
+
+</body>
+</html>

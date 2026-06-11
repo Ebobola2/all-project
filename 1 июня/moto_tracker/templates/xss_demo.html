@@ -1,0 +1,47 @@
+<!-- templates/xss_demo.html -->
+{% extends 'base.html' %}
+{% block title %}XSS Демонстрация — {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1>🔐 Демонстрация XSS-защиты</h1>
+<p class="item-meta" style="margin-bottom:1.5rem">
+  Тестовая нагрузка: <code>&lt;script&gt;alert('XSS атака!')&lt;/script&gt;</code>
+</p>
+
+<h2>❌ Небезопасно: <code>{{ '{{' }} unsafe | safe {{ '}}' }}</code></h2>
+<div class="form-card" style="border:2px solid var(--color-danger)">
+  <p><strong>Рендерит HTML/JS как есть:</strong></p>
+  <!-- НИКОГДА не делайте так с реальными данными! -->
+  <div class="demo-box danger-box">{{ unsafe | safe }}</div>
+  <p class="item-meta" style="margin-top:.5rem">
+    ☝️ Браузер выполнит script-тег, если в нём был реальный JS
+  </p>
+</div>
+
+<h2>✅ Безопасно: <code>{{ '{{' }} safe_escaped {{ '}}' }}</code> (автоэкранирование)</h2>
+<div class="form-card" style="border:2px solid #16a34a">
+  <p><strong>Jinja2 экранирует символы автоматически:</strong></p>
+  <div class="demo-box safe-box">{{ safe_escaped }}</div>
+  <p class="item-meta" style="margin-top:.5rem">
+    ✅ Текст отображается как текст — скрипт не выполняется
+  </p>
+</div>
+
+<h2>📋 Что делает escape()</h2>
+<table class="stats-table">
+  <thead>
+    <tr><th>Символ</th><th>До escape()</th><th>После escape()</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Открывающий тег</td><td><code>&lt;</code></td><td><code>&amp;lt;</code></td></tr>
+    <tr><td>Закрывающий тег</td><td><code>&gt;</code></td><td><code>&amp;gt;</code></td></tr>
+    <tr><td>Двойные кавычки</td><td><code>"</code></td><td><code>&amp;quot;</code></td></tr>
+    <tr><td>Амперсанд</td><td><code>&amp;</code></td><td><code>&amp;amp;</code></td></tr>
+    <tr><td>Одинарная кавычка</td><td><code>'</code></td><td><code>&amp;#39;</code></td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top:1.5rem">
+  <a href="/" class="btn btn-secondary">← Вернуться в реестр</a>
+</p>
+{% endblock %}
